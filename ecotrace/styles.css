@@ -1,0 +1,582 @@
+/* -------------------------------------------------------------------
+   STYLES.CSS - Estilo Unificado para Dashboard, Missões e Biblioteca
+   ------------------------------------------------------------------- */
+
+/* --- Variáveis de Cor --- */
+:root {
+    --primary-green: #2e6435; /* Verde Escuro Principal */
+    --light-green: #40884d;   /* Verde para Destaques/Hover */
+    --accent-yellow: #ffcc00; /* Amarelo para Alertas/Ênfase */
+    --white: #ffffff;
+    --text-dark: #333333;
+    --text-light: #666666;
+    --card-bg: var(--primary-green);
+    --border-color-light: #e0e0e0;
+}
+
+/* --- Estilos Globais e Layout Base --- */
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: var(--white);
+    margin: 0;
+    padding: 0;
+    color: var(--text-dark);
+}
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* --- 1. Barra Lateral de Navegação (Sidebar) --- */
+.sidebar-nav {
+    width: 70px;
+    background-color: var(--primary-green);
+    padding: 20px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 0 15px 15px 0; /* Arredondamento na borda direita */
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15);
+    box-sizing: border-box;
+    z-index: 10;
+}
+
+.sidebar-nav button {
+    background: none;
+    border: none;
+    width: 45px;
+    height: 45px;
+    margin: 10px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--white);
+    font-size: 20px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background-color 0.3s, transform 0.2s;
+    outline: none;
+}
+
+.sidebar-nav button:hover {
+    background-color: var(--light-green);
+}
+
+.sidebar-nav button.active {
+    background-color: var(--light-green);
+    box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--light-green);
+}
+
+/* --- 2. Conteúdo Principal --- */
+.dashboard-content, .main-content {
+    flex-grow: 1;
+    padding: 30px 40px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.main-content h2 {
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--text-dark);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color-light);
+}
+
+/* Estilo para botões de seta escuros (usados em Missões) */
+.arrow-btn-dark {
+    background: none;
+    border: none;
+    color: var(--text-dark);
+    font-size: 18px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.arrow-btn-dark:hover {
+    color: var(--primary-green);
+}
+
+
+/* -------------------------------------------------------------------
+   DASHBOARD STYLES
+   ------------------------------------------------------------------- */
+
+.dashboard-grid {
+    display: grid;
+    /* Layout: Histórico (2/3) | Resumo (1/3) */
+    /* Histórico (2/3) | Consumo (1/3) */
+    /* Alertas (3/3) */
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: auto auto; 
+    gap: 25px;
+    max-width: 1400px;
+}
+
+/* Estilo base para todos os cards (blocos) */
+.card {
+    background-color: var(--card-bg);
+    color: var(--white);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.card h2 {
+    margin: 0 0 15px 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--white);
+    border-bottom: none; /* Remove a borda do H2 padrão */
+}
+
+/* --- Histórico (Card Grande, 2x1) --- */
+.card-historic {
+    grid-column: 1 / 2;
+    grid-row: 1 / 3; /* Ocupa duas linhas na coluna 1 */
+    min-height: 400px;
+}
+
+.month-nav {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.month-nav .month-item {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.month-nav .month-item.active {
+    background-color: var(--light-green);
+    font-weight: bold;
+}
+
+.historic-metrics {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end; /* Alinha os dados na parte inferior */
+    flex-grow: 1; /* Empurra os dados para baixo */
+    padding-top: 20px;
+}
+
+.metric {
+    text-align: center;
+    padding: 10px;
+}
+
+.metric-label {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 5px;
+    display: block;
+}
+
+.metric-value {
+    font-size: 44px;
+    font-weight: bold;
+    line-height: 1.1;
+}
+
+.metric-subtext {
+    font-size: 12px;
+    color: var(--accent-yellow);
+    display: block;
+    margin-top: 5px;
+}
+
+/* --- Resumo (Card Pequeno, Topo Direito) --- */
+.card-summary {
+    grid-column: 2 / 3;
+    grid-row: 1 / 1;
+    text-align: center;
+    background-color: var(--light-green); /* Destaque */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 180px;
+}
+
+.icon-summary {
+    font-size: 40px;
+    margin-right: 15px;
+    color: var(--accent-yellow);
+}
+
+.card-summary h3 {
+    font-size: 22px;
+    margin: 0;
+}
+
+/* --- Consumo (Card Pequeno, Meio Direito) --- */
+.card-consumption {
+    grid-column: 2 / 3;
+    grid-row: 2 / 2;
+    text-align: center;
+    justify-content: space-between;
+}
+
+.icon-consumption {
+    font-size: 30px;
+    color: var(--accent-yellow);
+    margin-bottom: 10px;
+}
+
+.card-consumption h3 {
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.consumption-details {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.consumption-value {
+    font-size: 36px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.consumption-label, .consumption-period {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.arrow-btn {
+    background: none;
+    border: 2px solid var(--white);
+    color: var(--white);
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    margin-top: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.arrow-btn:hover {
+    background-color: var(--white);
+    color: var(--primary-green);
+}
+
+/* --- Alertas (Cards Inferiores, Ocupam 3 colunas) --- */
+.card-alert {
+    grid-column: span 1; /* Ocupa 1/3 da largura */
+    background-color: var(--light-green);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    margin-top: 5px; /* Pequeno espaçamento abaixo da linha principal */
+}
+
+/* Para posicionar os 3 alertas na linha de baixo, precisamos de um container */
+/* Como o seu HTML tem os alertas como cards avulsos, usaremos o grid para posicioná-los */
+
+.card-alert:nth-child(4) {
+    grid-column: 1 / 2;
+}
+.card-alert:nth-child(5) {
+    grid-column: 2 / 3;
+}
+.card-alert:nth-child(6) {
+    grid-column: 3 / 3; /* Este card deveria ocupar a 3a coluna, mas como o grid principal só tem 2, farei ajustes abaixo para telas grandes */
+}
+
+/* Ajuste para garantir que os 3 alertas ocupem a linha de baixo em telas largas */
+@media (min-width: 1000px) {
+    .dashboard-grid {
+        grid-template-columns: 2fr 1fr;
+    }
+    /* Faz o Card 4 (Alerta 1) se juntar ao Card 5 (Alerta 2) para ficarem na mesma linha que o Card 6 (Alerta 3) */
+    .card-alert:nth-child(4) {
+        grid-column: 1 / 3; /* Alerta 1 e Alerta 2 combinam em uma largura de 2/3 */
+        /* Precisamos ajustar o grid interno dos alertas */
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .card-alert:nth-child(5), .card-alert:nth-child(6) {
+        /* Esconde os alertas 2 e 3 originais, e mostra as divs que os representam dentro do alerta 1 */
+        display: none; 
+    }
+    
+    /* Vamos ignorar o reposicionamento complexo via grid e focar em 2 colunas, 
+       mantendo a leitura no seu HTML, que é mais fácil de manter: */
+    
+    .card-alert {
+        grid-column: span 1; /* Cada alerta ocupa uma coluna (1/3), forçando a quebra de linha após a linha 2*/
+        margin-top: 0;
+        background-color: var(--primary-green);
+    }
+    
+    .dashboard-grid > .card-alert:nth-child(4) { /* Alerta 1 */
+        grid-column: 1 / 2;
+    }
+    .dashboard-grid > .card-alert:nth-child(5) { /* Alerta 2 */
+        grid-column: 2 / 3;
+    }
+    
+    /* Alerta 3 precisa ser forçado a iniciar em uma nova linha */
+    .dashboard-grid > .card-alert:nth-child(6) { 
+        grid-column: 1 / 3; /* Ocupa toda a largura da linha de baixo */
+    }
+}
+
+
+.alert-icon-box {
+    background-color: var(--accent-yellow);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    color: var(--primary-green);
+    margin-right: 15px;
+}
+
+.card-alert h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    flex-grow: 1;
+    text-align: left;
+}
+
+/* -------------------------------------------------------------------
+   MISSÕES / BIBLIOTECA STYLES
+   ------------------------------------------------------------------- */
+
+.missions-page, .library-page {
+    /* Centraliza o conteúdo e dá um respiro na lateral */
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* --- Missões --- */
+.mission-list {
+    background-color: var(--white);
+    border: 1px solid var(--border-color-light);
+    border-radius: 12px;
+    padding: 10px 30px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.mission-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color-light);
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.mission-item:last-child {
+    border-bottom: none;
+}
+
+
+/* --- Biblioteca --- */
+.library-page p {
+    color: var(--text-light);
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.library-topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.topic-card {
+    text-decoration: none;
+    color: var(--text-dark);
+    background-color: #f7f7f7;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.topic-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background-color: #e8f5e9; /* Um verde bem suave ao passar o mouse */
+}
+
+.topic-card h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-green);
+}
+
+.topic-card i {
+    color: var(--light-green);
+    font-size: 18px;
+}
+
+/* -------------------------------------------------------------------
+   RESPONSIVIDADE (MOBILE)
+   ------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    /* 1. Oculta a Sidebar e usa um menu horizontal para telas pequenas */
+    .sidebar-nav {
+        display: none; /* Em um cenário real, você faria um menu hambúrguer */
+    }
+
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .dashboard-content, .main-content {
+        padding: 20px;
+    }
+
+    /* 2. Dashboard: Coloca todos os cards em uma única coluna */
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .card-historic, .card-summary, .card-consumption, .card-alert {
+        grid-column: 1 / 2;
+        grid-row: auto !important; /* Reseta as linhas para que empilhem */
+    }
+    
+    /* Garante que os alertas fiquem visíveis e estilizados */
+    .card-alert {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .alert-icon-box {
+        margin-bottom: 10px;
+        margin-right: 0;
+    }
+
+    .card-alert h4 {
+        margin-bottom: 10px;
+    }
+
+    /* 3. Missões e Biblioteca */
+    .mission-list {
+        padding: 10px 15px;
+    }
+
+    .library-topics {
+        grid-template-columns: 1fr;
+    }
+}
+/* ------------------------------ */
+/*  PÁGINAS INDIVIDUAIS DE MISSÃO */
+/* ------------------------------ */
+
+.mission-page {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 30px 25px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.08);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.mission-page h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: var(--color-primary, #1e4d2b);
+    font-weight: 700;
+}
+
+.mission-page p {
+    font-size: 1rem;
+    color: #444;
+    margin: 6px 0;
+}
+
+.mission-page strong {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.mission-page h3 {
+    margin-top: 22px;
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #1e4d2b;
+}
+
+.mission-page ul {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.mission-page ul li {
+    background: var(--color-secondary, #f0f0f0);
+    margin: 8px 0;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 1rem;
+    color: #333;
+    border-left: 5px solid var(--color-primary, #1e4d2b);
+}
+
+/* Botão padrão para futuras funções (concluir missão) */
+.complete-mission-btn {
+    margin-top: 25px;
+    padding: 12px 20px;
+    background: var(--color-primary, #1e4d2b);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s ease-in-out;
+}
+
+.complete-mission-btn:hover {
+    background: #163b20;
+    transform: scale(1.03);
+}
+
+/* Suave animação de aparição */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}

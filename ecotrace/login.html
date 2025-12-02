@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Trace - Login</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+
+<body>
+    <div class="container login-page">
+        <div class="login-box">
+            <h1>Login</h1>
+
+            <div class="input-group">
+                <input type="email" id="loginEmail" placeholder="Email" aria-label="Email">
+            </div>
+
+            <div class="input-group">
+                <input type="password" id="loginPassword" placeholder="Senha" aria-label="Senha">
+            </div>
+
+            <!-- MENSAGEM DE ERRO -->
+            <p id="loginError" style="color:red; display:none; margin-top:5px; font-size:14px;"></p>
+
+            <div class="login-links">
+                <a href="criar-conta.html" class="criar-conta-link">Criar Conta</a>
+                <a href="#" class="esqueceu-senha-link">Esqueceu a Senha?</a>
+            </div>
+
+            <button class="btn btn-login" id="loginBtn">Login</button>
+
+            <div class="social-login-separator">
+                <p>Ou Entre com</p>
+            </div>
+
+            <div class="social-login-icons">
+                <button class="social-btn facebook"><i class="fab fa-facebook-f"></i></button>
+                <button class="social-btn google"><i class="fab fa-google"></i></button>
+                <button class="social-btn apple"><i class="fab fa-apple"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================
+          JAVASCRIPT DO LOGIN
+    ======================= -->
+    <script>
+        document.getElementById("loginBtn").addEventListener("click", function () {
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value.trim();
+            const error = document.getElementById("loginError");
+
+            error.style.display = "none";
+
+            // Verificação dos campos
+            if (email === "" || password === "") {
+                error.textContent = "Preencha todos os campos.";
+                error.style.display = "block";
+                return;
+            }
+
+            // Login fictício para testes
+            if (email === "admin@eco.com" && password === "123456") {
+                window.location.href = "dashboard.html"; // redireciona
+            } else {
+                error.textContent = "Email ou senha incorretos.";
+                error.style.display = "block";
+            }
+        });
+    </script>
+
+</body>
+</html>

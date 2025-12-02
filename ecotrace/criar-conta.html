@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Trace - Criar Conta</title>
+    <link rel="stylesheet" href="criar-conta.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container create-account-page">
+        <div class="header-back">
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i></a>
+            <h2>Criar Conta</h2>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('pessoal')">Criar uma Conta</button>
+            <button class="tab-button" onclick="showTab('configuracao')">Configuração</button>
+        </div>
+
+        <!-- ABA PESSOAL -->
+        <div id="pessoal" class="tab-content active">
+            <div class="profile-section">
+                <div class="profile-image">
+                    <i class="fas fa-user-circle"></i>
+                    <button class="add-photo-btn"><i class="fas fa-plus"></i></button>
+                </div>
+
+                <div class="input-inline">
+                    <label for="apelido">Apelido</label>
+                    <input type="text" id="apelido" placeholder="Digite seu apelido">
+                    <i class="fas fa-check-circle check-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="pais">País</label>
+                    <div class="input-with-arrow">
+                        <input type="text" id="pais" placeholder="Digite seu país">
+                        <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="idade">Idade</label>
+                    <div class="input-with-arrow">
+                        <input type="number" id="idade" placeholder="Sua idade">
+                        <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="idioma">Idioma</label>
+                    <div class="input-with-arrow">
+                        <input type="text" id="idioma" placeholder="Idioma">
+                        <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="genero">Gênero</label>
+                    <div class="input-with-arrow">
+                        <input type="text" id="genero" placeholder="Gênero">
+                        <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA CONFIGURAÇÃO -->
+        <div id="configuracao" class="tab-content">
+            <div class="profile-section">
+                <div class="profile-image">
+                    <i class="fas fa-user-circle"></i>
+                    <button class="add-photo-btn"><i class="fas fa-plus"></i></button>
+                </div>
+
+                <div class="input-inline">
+                    <label for="apelido-empresa">Apelido</label>
+                    <input type="text" id="apelido-empresa" placeholder="Nome do responsável">
+                    <i class="fas fa-check-circle check-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-field-full">
+                <label for="nome-empresa">Nome da Empresa</label>
+                <div class="input-with-arrow">
+                    <input type="text" id="nome-empresa" placeholder="Nome da empresa">
+                    <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="form-field-full">
+                <label for="email-empresa">Email</label>
+                <div class="input-with-arrow">
+                    <input type="email" id="email-empresa" placeholder="email@empresa.com">
+                    <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="form-field-full">
+                <label for="cnpj">CNPJ</label>
+                <div class="input-with-arrow">
+                    <input type="text" id="cnpj" placeholder="00.000.000/0001-00">
+                    <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="form-field-full">
+                <label for="num-funcionarios">Número de Funcionários</label>
+                <div class="input-with-arrow">
+                    <input type="number" id="num-funcionarios" placeholder="Ex: 200">
+                    <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="form-field-full">
+                <label for="tipo-industria">Tipo de Indústria</label>
+                <div class="input-with-arrow">
+                    <input type="text" id="tipo-industria" placeholder="Ex: Alimentícia, Têxtil...">
+                    <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="form-field-full">
+                <label for="setor-atuacao">Setor de Atuação</label>
+                <div class="input-with-arrow">
+                    <input type="text" id="setor-atuacao" placeholder="Ex: Produção, Logística...">
+                    <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <button class="btn btn-save">Salvar Configurações</button>
+        </div>
+
+        <nav class="sidebar-nav horizontal">
+            <a href="dashboard.html"><button><i class="fas fa-home"></i></button></a>
+            <a href="missions.html"><button><i class="fas fa-clipboard-list"></i></button></a>
+            <a href="biblioteca.html"><button><i class="fas fa-book-open"></i></button></a>
+            <a href="jogo.html"><button><i class="fas fa-gamepad"></i></button></a>
+            <a href="criar-conta.html"><button class="active"><i class="fas fa-user-plus"></i></button></a>
+            <a href="login.html"><button><i class="fas fa-sign-out-alt"></i></button></a>
+        </nav>
+        
+        
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`.tab-button[onclick="showTab('${tabId}')"]`).classList.add('active');
+        }
+    </script>
+</body>
+</html>
