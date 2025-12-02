@@ -1,40 +1,58 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <!-- Configuração básica do documento -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eco Trace - Login</title>
+    
+    <!-- Favicon do Eco Trace (ícone na guia) -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    
+    <!-- Arquivos CSS -->
     <link rel="stylesheet" href="login.css">
+    
+    <!-- Ícones Font Awesome para redes sociais e símbolos -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Sistema de autenticação (auth.js com classe AuthSystem) -->
+    <script src="auth.js"></script>
 </head>
 
 <body>
+    <!-- Container principal da página de login -->
     <div class="container login-page">
         <div class="login-box">
             <h1>Login</h1>
 
+            <!-- Campo de entrada para email -->
             <div class="input-group">
                 <input type="email" id="loginEmail" placeholder="Email" aria-label="Email">
             </div>
 
+            <!-- Campo de entrada para senha -->
             <div class="input-group">
                 <input type="password" id="loginPassword" placeholder="Senha" aria-label="Senha">
             </div>
 
-            <!-- MENSAGEM DE ERRO -->
+            <!-- Elemento para exibir mensagens de erro (inicialmente oculto) -->
             <p id="loginError" style="color:red; display:none; margin-top:5px; font-size:14px;"></p>
 
+            <!-- Links úteis: criar conta ou recuperar senha -->
             <div class="login-links">
                 <a href="criar-conta.html" class="criar-conta-link">Criar Conta</a>
                 <a href="#" class="esqueceu-senha-link">Esqueceu a Senha?</a>
             </div>
 
+            <!-- Botão principal para fazer login -->
             <button class="btn btn-login" id="loginBtn">Login</button>
 
+            <!-- Separador entre login tradicional e redes sociais -->
             <div class="social-login-separator">
                 <p>Ou Entre com</p>
             </div>
 
+            <!-- Botões para login com redes sociais (funcionalidade futura) -->
             <div class="social-login-icons">
                 <button class="social-btn facebook"><i class="fab fa-facebook-f"></i></button>
                 <button class="social-btn google"><i class="fab fa-google"></i></button>
@@ -45,28 +63,103 @@
 
     <!-- ======================
           JAVASCRIPT DO LOGIN
-    ======================= -->
+         ====================== 
+    
+    Este script controla toda a lógica de login:
+    - Valida campos de entrada
+    - Chama auth.loginUser() para validar credenciais
+    - Diferencia entre "usuário não registrado" e "senha incorreta"
+    - Redireciona para dashboard ou exibe erro
+    -->
     <script>
+        /**
+         * EVENT: DOMContentLoaded
+         * Executado quando a página carrega completamente
+         * 
+         * Função: Redirecionar para dashboard se usuário já está logado
+         * Motivo: Evitar que usuário logado veja tela de login
+         */
+        window.addEventListener('DOMContentLoaded', function() {
+            // Verificar se há usuário logado (recuperado do localStorage)
+            if (auth.isLoggedIn()) {
+                // Redirecionar para dashboard (página protegida)
+                window.location.href = "dashboard.html";
+                return;
+            }
+        });
+
+        /**
+         * EVENT: Click do botão "Login"
+         * Executado quando usuário clica em "Login"
+         * 
+         * Processo:
+         * 1. Recuperar valores dos inputs (email e senha)
+         * 2. Validar se campos não estão vazios
+         * 3. Validar formato do email (usando regex)
+         * 4. Chamar auth.loginUser() para validar credenciais
+         * 5. Se sucesso, redirecionar para dashboard
+         * 6. Se erro, mostrar mensagem apropriada
+         */
         document.getElementById("loginBtn").addEventListener("click", function () {
+            // Recuperar valores dos inputs e remover espaços
             const email = document.getElementById("loginEmail").value.trim();
             const password = document.getElementById("loginPassword").value.trim();
             const error = document.getElementById("loginError");
 
+            // Limpar mensagem de erro anterior
             error.style.display = "none";
 
-            // Verificação dos campos
+            // VALIDAÇÃO 1: Verificar se campos não estão vazios
             if (email === "" || password === "") {
                 error.textContent = "Preencha todos os campos.";
                 error.style.display = "block";
                 return;
             }
 
-            // Login fictício para testes
-            if (email === "admin@eco.com" && password === "123456") {
-                window.location.href = "dashboard.html"; // redireciona
-            } else {
-                error.textContent = "Email ou senha incorretos.";
+            // VALIDAÇÃO 2: Verificar se email tem formato válido
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                error.textContent = "Email inválido.";
                 error.style.display = "block";
+                return;
+            }
+
+            // PROCESSO PRINCIPAL: Tentar fazer login usando auth.js
+            const result = auth.loginUser(email, password);
+            
+            if (result.success) {
+                // ✅ LOGIN BEM-SUCEDIDO
+                // Redirecionar para dashboard (página protegida)
+                window.location.href = "dashboard.html";
+            } else {
+                // ❌ LOGIN FALHOU
+                // Exibir mensagem de erro
+                error.textContent = result.message;
+                error.style.display = "block";
+                
+                // TRATAMENTO ESPECIAL: Se email não está registrado
+                // Oferecer botão para ir para página de cadastro
+                if (result.code === "NOT_REGISTERED") {
+                    // Criar HTML com mensagem + botão de cadastro
+                    const errorDiv = error;
+                    errorDiv.innerHTML = result.message + 
+                        '<br><button style="margin-top: 10px; padding: 8px 16px; background-color: #2e6435; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;" onclick="window.location.href=\'criar-conta.html\'">Ir para Cadastro</button>';
+                    errorDiv.style.display = "block";
+                }
+            }
+        });
+
+        /**
+         * EVENT: Tecla Enter no campo de senha
+         * Executado quando usuário pressiona Enter no campo de senha
+         * 
+         * Função: Simular clique no botão Login (melhor UX)
+         * Motivo: Usuário espera fazer login ao pressionar Enter
+         */
+        document.getElementById("loginPassword").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                // Simular clique no botão de login
+                document.getElementById("loginBtn").click();
             }
         });
     </script>

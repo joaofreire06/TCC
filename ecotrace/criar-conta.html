@@ -4,13 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eco Trace - Criar Conta</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="criar-conta.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="auth.js"></script>
 </head>
 <body>
     <div class="container create-account-page">
         <div class="header-back">
-            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i></a>
+            <a href="login.html" class="back-link"><i class="fas fa-arrow-left"></i></a>
             <h2>Criar Conta</h2>
         </div>
 
@@ -31,6 +33,24 @@
                     <label for="apelido">Apelido</label>
                     <input type="text" id="apelido" placeholder="Digite seu apelido">
                     <i class="fas fa-check-circle check-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="email">Email</label>
+                    <div class="input-with-arrow">
+                        <input type="email" id="email" placeholder="seu.email@exemplo.com">
+                        <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="senha">Senha</label>
+                    <div class="input-with-arrow">
+                        <input type="password" id="senha" placeholder="Crie uma senha">
+                        <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
                 </div>
             </div>
 
@@ -69,6 +89,12 @@
                     </div>
                 </div>
             </div>
+
+            <div id="criarContaError" style="color: red; display: none; margin-bottom: 15px; font-size: 14px;"></div>
+
+            <button type="button" class="btn-criar-conta" onclick="criarConta()">
+                Criar Conta
+            </button>
         </div>
 
         <!-- ABA CONFIGURAÇÃO -->
@@ -134,33 +160,240 @@
                 </div>
             </div>
 
-            <button class="btn btn-save">Salvar Configurações</button>
+            <button class="btn btn-save" onclick="salvarConfiguracoes()">Salvar Configurações</button>
         </div>
 
-        <nav class="sidebar-nav horizontal">
-            <a href="dashboard.html"><button><i class="fas fa-home"></i></button></a>
-            <a href="missions.html"><button><i class="fas fa-clipboard-list"></i></button></a>
-            <a href="biblioteca.html"><button><i class="fas fa-book-open"></i></button></a>
-            <a href="jogo.html"><button><i class="fas fa-gamepad"></i></button></a>
-            <a href="criar-conta.html"><button class="active"><i class="fas fa-user-plus"></i></button></a>
-            <a href="login.html"><button><i class="fas fa-sign-out-alt"></i></button></a>
-        </nav>
-        
-        
     </div>
 
+    <!-- ======================
+      JAVASCRIPT - CRIAR CONTA E CONFIGURAÇÕES
+     ====================== 
+    
+    Este script controla:
+    - Troca de abas (Criar Conta vs Configuração)
+    - Validação dos dados do novo usuário
+    - Chamada a auth.registerUser() para salvar usuário
+    - Redirecionamento para login após sucesso
+    - Validação e salvamento de dados da empresa
+    -->
     <script>
+        /**
+         * EVENT: DOMContentLoaded
+         * Executado quando a página carrega completamente
+         * 
+         * Função: Se usuário já está logado, mostrar apenas aba de configuração
+         * Motivo: Se está logado, não precisa criar conta, só configurar empresa
+         */
+        window.addEventListener('DOMContentLoaded', function() {
+            if (auth.isLoggedIn()) {
+                // Mostrar apenas aba "Configuração" (não "Criar uma Conta")
+                showTab('configuracao');
+                // Preencher campos com dados existentes do usuário
+                preencherDadosExistentes();
+            }
+        });
+
+        /**
+         * showTab(tabId)
+         * Função: Trocar entre abas
+         * 
+         * Parâmetro:
+         * - tabId: "pessoal" ou "configuracao"
+         * 
+         * Processo:
+         * 1. Remove classe 'active' de todas as abas
+         * 2. Remove classe 'active' de todos os botões
+         * 3. Adiciona classe 'active' à aba desejada
+         * 4. Adiciona classe 'active' ao botão correspondente
+         */
         function showTab(tabId) {
+            // Remover 'active' de todas as abas de conteúdo
             document.querySelectorAll('.tab-content').forEach(content => {
                 content.classList.remove('active');
             });
 
+            // Remover 'active' de todos os botões de aba
             document.querySelectorAll('.tab-button').forEach(button => {
                 button.classList.remove('active');
             });
 
+            // Adicionar 'active' à aba desejada
             document.getElementById(tabId).classList.add('active');
+            // Adicionar 'active' ao botão correspondente
             document.querySelector(`.tab-button[onclick="showTab('${tabId}')"]`).classList.add('active');
+        }
+
+        /**
+         * criarConta()
+         * Função: Registrar novo usuário (ABA 1)
+         * 
+         * Processo:
+         * 1. Recuperar dados dos inputs
+         * 2. Validar se todos os campos estão preenchidos
+         * 3. Validar formato do email
+         * 4. Validar comprimento da senha (mínimo 6 caracteres)
+         * 5. Chamar auth.registerUser() com os dados
+         * 6. Se sucesso:
+         *    - Mostrar alerta
+         *    - Redirecionar para login (não para dashboard)
+         * 7. Se erro, mostrar mensagem de erro
+         */
+        function criarConta() {
+            // PASSO 1: Recuperar dados dos inputs e remover espaços
+            const apelido = document.getElementById('apelido').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const senha = document.getElementById('senha').value.trim();
+            const pais = document.getElementById('pais').value.trim();
+            const idade = document.getElementById('idade').value.trim();
+            const idioma = document.getElementById('idioma').value.trim();
+            const genero = document.getElementById('genero').value.trim();
+            const errorDiv = document.getElementById('criarContaError');
+
+            // Limpar mensagem de erro anterior
+            errorDiv.style.display = 'none';
+
+            // VALIDAÇÃO 1: Verificar se todos os campos estão preenchidos
+            if (!apelido || !email || !senha || !pais || !idade || !idioma || !genero) {
+                errorDiv.textContent = 'Preencha todos os campos!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // VALIDAÇÃO 2: Verificar se email tem formato válido
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                errorDiv.textContent = 'Email inválido!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // VALIDAÇÃO 3: Verificar se senha tem mínimo 6 caracteres
+            if (senha.length < 6) {
+                errorDiv.textContent = 'Senha deve ter no mínimo 6 caracteres!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // PASSO 2: Criar objeto com dados do novo usuário
+            const newUser = {
+                apelido,           // Nome do usuário
+                email,              // Email para login
+                password: senha,    // Senha (⚠️ não fazer hash aqui em dev)
+                pais,               // País de origem
+                idade: parseInt(idade),  // Idade (convertendo string para número)
+                idioma,             // Idioma preferido
+                genero              // Gênero
+            };
+
+            // PASSO 3: Chamar sistema de autenticação para registrar
+            const result = auth.registerUser(newUser);
+
+            if (result.success) {
+                // ✅ CONTA CRIADA COM SUCESSO
+                alert('Conta criada com sucesso!\n\nAgora você será redirecionado para fazer login.');
+                // Redirecionar para login (usuário precisa fazer login manualmente)
+                // IMPORTANTE: NÃO faz login automático por questões de UX e segurança
+                window.location.href = 'login.html';
+            } else {
+                // ❌ ERRO AO CRIAR CONTA
+                errorDiv.textContent = result.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        /**
+         * preencherDadosExistentes()
+         * Função: Preencher campos da ABA 2 com dados do usuário logado
+         * 
+         * Usado quando: Usuário já está logado e abre a aba "Configuração"
+         * 
+         * Objetivo: Mostrar dados já salvos da empresa/perfil
+         */
+        function preencherDadosExistentes() {
+            // Verificar se há usuário logado
+            if (auth.currentUser) {
+                // Preencher apelido
+                document.getElementById('apelido-empresa').value = auth.currentUser.apelido || '';
+                
+                // Se há dados de empresa salvos anteriormente
+                if (auth.currentUser.company) {
+                    document.getElementById('nome-empresa').value = auth.currentUser.company.nome || '';
+                    document.getElementById('email-empresa').value = auth.currentUser.company.email || '';
+                    document.getElementById('cnpj').value = auth.currentUser.company.cnpj || '';
+                    document.getElementById('num-funcionarios').value = auth.currentUser.company.numFuncionarios || '';
+                    document.getElementById('tipo-industria').value = auth.currentUser.company.tipoIndustria || '';
+                    document.getElementById('setor-atuacao').value = auth.currentUser.company.setorAtuacao || '';
+                }
+            }
+        }
+
+        /**
+         * salvarConfiguracoes()
+         * Função: Salvar dados da empresa (ABA 2)
+         * 
+         * Apenas usuários logados podem acessar esta função
+         * 
+         * Processo:
+         * 1. Recuperar dados dos inputs
+         * 2. Validar se todos os campos estão preenchidos
+         * 3. Validar formato do email
+         * 4. Validar formato do CNPJ (XX.XXX.XXX/XXXX-XX)
+         * 5. Chamar auth.saveCompanySettings() para salvar
+         * 6. Se sucesso, recarregar página para refletir mudanças
+         * 7. Se erro, mostrar mensagem
+         */
+        function salvarConfiguracoes() {
+            // PASSO 1: Recuperar dados dos inputs
+            const apelido = document.getElementById('apelido-empresa').value.trim();
+            const nomeEmpresa = document.getElementById('nome-empresa').value.trim();
+            const emailEmpresa = document.getElementById('email-empresa').value.trim();
+            const cnpj = document.getElementById('cnpj').value.trim();
+            const numFuncionarios = document.getElementById('num-funcionarios').value.trim();
+            const tipoIndustria = document.getElementById('tipo-industria').value.trim();
+            const setorAtuacao = document.getElementById('setor-atuacao').value.trim();
+
+            // VALIDAÇÃO 1: Verificar se todos os campos estão preenchidos
+            if (!apelido || !nomeEmpresa || !emailEmpresa || !cnpj || !numFuncionarios || !tipoIndustria || !setorAtuacao) {
+                alert('Preencha todos os campos!');
+                return;
+            }
+
+            // VALIDAÇÃO 2: Verificar se email tem formato válido
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(emailEmpresa)) {
+                alert('Email inválido!');
+                return;
+            }
+
+            // VALIDAÇÃO 3: Verificar se CNPJ tem formato correto (XX.XXX.XXX/XXXX-XX)
+            const cnpjRegex = /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/;
+            if (!cnpjRegex.test(cnpj)) {
+                alert('CNPJ deve estar no formato: 00.000.000/0001-00');
+                return;
+            }
+
+            // PASSO 2: Preparar objeto com dados da empresa
+            const companyData = {
+                nome: nomeEmpresa,          // Nome da empresa
+                email: emailEmpresa,        // Email da empresa
+                cnpj,                       // CNPJ (identificador único)
+                numFuncionarios: parseInt(numFuncionarios),  // Número de funcionários
+                tipoIndustria,              // Tipo de indústria (Alimentícia, Têxtil, etc)
+                setorAtuacao                // Setor (Produção, Logística, etc)
+            };
+
+            // PASSO 3: Atualizar perfil e salvar configurações usando auth.js
+            const updateResult = auth.updateUserProfile({ apelido });
+            const configResult = auth.saveCompanySettings(companyData);
+
+            // PASSO 4: Verificar se tudo foi salvo com sucesso
+            if (updateResult.success && configResult.success) {
+                alert('Configurações salvas com sucesso!');
+                // Recarregar página para mostrar dados atualizados
+                location.reload();
+            } else {
+                alert('Erro ao salvar configurações. Tente novamente.');
+            }
         }
     </script>
 </body>
