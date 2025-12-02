@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Configuração básica do documento -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Trace - Dashboard</title>
+    
+    <!-- Favicon do Eco Trace -->
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    
+    <!-- Arquivo CSS principal -->
+    <link rel="stylesheet" href="../css/styles.css">
+    
+    <!-- Ícones Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Sistema de autenticação -->
+    <script src="../scripts/auth.js"></script>
+</head>
+<body>
+    <!-- Layout principal do app (sidebar + conteúdo) -->
+    <div class="app-layout">
+        
+        <!-- BARRA LATERAL - Navegação -->
+        <nav class="sidebar-nav">
+            <!-- Botão home (dashboard) -->
+            <a href="dashboard.html"><button title="Home"><i class="fas fa-home"></i></button></a>
+            
+            <!-- Botão missões -->
+            <a href="missions.html"><button title="Missões"><i class="fas fa-clipboard-list"></i></button></a>
+            
+            <!-- Botão biblioteca -->
+            <a href="biblioteca.html"><button title="Biblioteca"><i class="fas fa-book-open"></i></button></a>
+            
+            <!-- Botão jogo -->
+            <a href="jogo.html"><button title="Jogo"><i class="fas fa-gamepad"></i></button></a>
+            
+            <!-- Botão configurações -->
+            <a href="criar-conta.html"><button title="Configurações"><i class="fas fa-user-plus"></i></button></a>
+            
+            <!-- Botão logout (com popup de confirmação) -->
+            <button onclick="fazerLogout()" title="Sair"><i class="fas fa-sign-out-alt"></i></button>
+        </nav>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="dashboard-content">
+            
+            <!-- Grid de cards do dashboard -->
+            <div class="dashboard-grid">
+                
+                <!-- CARD 1: Histórico de dados mensais -->
+                <div class="card card-historic">
+                    <h2>Histórico</h2>
+                    
+                    <!-- Seletor de meses -->
+                    <div class="month-nav" id="monthNav">
+                        <span class="month-item active">Jan</span>
+                        <span class="month-item">Feb</span>
+                        <span class="month-item">Mar</span>
+                        <span class="month-item">Abr</span>
+                        <span class="month-item">Mai</span>
+                        <span class="month-item">Jun</span>
+                        <span class="month-item">Jul</span>
+                        <span class="month-item">Ago</span>
+                        <span class="month-item">Set</span>
+                        <span class="month-item">Out</span>
+                        <span class="month-item">Nov</span>
+                        <span class="month-item">Dez</span>
+                    </div>
+
+                    <!-- Métricas exibidas (mudam conforme mês selecionado) -->
+                    <div class="historic-metrics">
+                        <!-- Métrica de eficiência -->
+                        <div class="metric efficiency">
+                            <span class="metric-label">Eficiência</span>
+                            <span class="metric-value" id="effValue">90%</span>
+                        </div>
+                        
+                        <!-- Métrica de alertas -->
+                        <div class="metric alerts">
+                            <span class="metric-label">Alertas</span>
+                            <span class="metric-value" id="alertValue">10</span>
+                            <span class="metric-subtext">Insights</span>
+                        </div>
+                        
+                        <!-- Métrica de consumo -->
+                        <div class="metric consumption-overview">
+                            <span class="metric-label">Consumo</span>
+                            <span class="metric-value" id="consumptionValue">900KW</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 2: Resumo (não funcional, placeholder) -->
+                <div class="card card-summary" onclick="alert('Página de resumo ainda não criada!')">
+                    <i class="fas fa-file-alt icon-summary"></i>
+                    <h3>Resumo</h3>
+                </div>
+
+                <!-- CARD 3: Consumo de energia -->
+                <div class="card card-consumption">
+                    <i class="far fa-lightbulb icon-consumption"></i>
+                    <h3>Consumo</h3>
+                    <div class="consumption-details">
+                        <p class="consumption-label">Consumo Total</p>
+                        <p class="consumption-value" id="consumptionCard">900KW</p>
+                        <p class="consumption-period" id="consumptionMonth">Janeiro</p>
+                    </div>
+                </div>
+
+                <!-- CARD 4: Alerta 1 -->
+                <div class="card card-alert" onclick="alert('Detalhes do Alerta 1')">
+                    <div class="alert-icon-box"><i class="fas fa-exclamation-triangle"></i></div>
+                    <h4>Alerta 1</h4>
+                </div>
+
+                <!-- CARD 5: Alerta 2 -->
+                <div class="card card-alert" onclick="alert('Detalhes do Alerta 2')">
+                    <div class="alert-icon-box"><i class="fas fa-exclamation-triangle"></i></div>
+                    <h4>Alerta 2</h4>
+                </div>
+
+                <!-- CARD 6: Alerta 3 -->
+                <div class="card card-alert" onclick="alert('Detalhes do Alerta 3')">
+                    <div class="alert-icon-box"><i class="fas fa-exclamation-triangle"></i></div>
+                    <h4>Alerta 3</h4>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ======================
+      JAVASCRIPT - DASHBOARD
+     ====================== 
+    
+    Este script controla:
+    - Proteção de rota (redireciona para login se não logado)
+    - Funcionalidade de logout
+    - Troca de dados ao selecionar mês
+    - Atualização de métricas
+    -->
+    <script>
+        /**
+         * EVENT: DOMContentLoaded
+         * Executado quando a página carrega completamente
+         * 
+         * Função: PROTEGER A ROTA - Redirecionar para login se não está autenticado
+         * 
+         * Importante: Dashboard é uma página protegida
+         * Só usuários logados podem acessar
+         */
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!auth.isLoggedIn()) {
+                // Redirecionar para login imediatamente
+                window.location.href = "../index.html";
+                return;
+            }
+        });
+
+        /**
+         * fazerLogout()
+         * Função: Deslogar o usuário com confirmação
+         * 
+         * Processo:
+         * 1. Mostrar popup de confirmação
+         * 2. Se usuário confirmar, chamar auth.logoutUser()
+         * 3. Redirecionar para index.html
+         * 
+         * Chamado quando: Usuário clica no botão logout (ícone de saída)
+         */
+        function fazerLogout() {
+            // Mostrar popup pedindo confirmação
+            if (confirm('Tem certeza que deseja sair?')) {
+                // Remover usuário logado do localStorage
+                auth.logoutUser();
+                // Ir para página de login
+                window.location.href = "../index.html";
+            }
+        }
+
+        /**
+         * ============================================
+         * DADOS DO DASHBOARD (SIMULADOS)
+         * ============================================
+         * 
+         * Este objeto contém dados de exemplo para cada mês
+         * Quando usuário clica em um mês, os valores mudam
+         * 
+         * Em produção, estes dados viriam de uma API/banco de dados
+         * 
+         * Estrutura:
+         * {
+         *   "MÊS": {
+         *     eficiencia: "porcentagem",
+         *     alertas: "número",
+         *     consumo: "valor em KW"
+         *   }
+         * }
+         */
+        const dashboardData = {
+            "Jan": { eficiencia: "90%", alertas: 5, consumo: "900KW" },
+            "Feb": { eficiencia: "87%", alertas: 3, consumo: "850KW" },
+            "Mar": { eficiencia: "93%", alertas: 2, consumo: "910KW" },
+            "Abr": { eficiencia: "80%", alertas: 6, consumo: "880KW" },
+            "Mai": { eficiencia: "95%", alertas: 1, consumo: "920KW" },
+            "Jun": { eficiencia: "89%", alertas: 4, consumo: "880KW" },
+            "Jul": { eficiencia: "92%", alertas: 3, consumo: "910KW" },
+            "Ago": { eficiencia: "91%", alertas: 2, consumo: "900KW" },
+            "Set": { eficiencia: "87%", alertas: 5, consumo: "860KW" },
+            "Out": { eficiencia: "94%", alertas: 1, consumo: "930KW" },
+            "Nov": { eficiencia: "90%", alertas: 2, consumo: "890KW" },
+            "Dez": { eficiencia: "96%", alertas: 1, consumo: "940KW" }
+        };
+
+        /**
+         * EVENT: Click em qualquer mês
+         * Executado quando usuário clica em um mês (Jan, Feb, Mar, etc)
+         * 
+         * Processo:
+         * 1. Remover classe 'active' do mês atual
+         * 2. Adicionar classe 'active' ao mês clicado
+         * 3. Recuperar dados do mês do objeto dashboardData
+         * 4. Atualizar valores na interface (eficiência, alertas, consumo)
+         * 
+         * Resultado: Interface muda dinamicamente ao trocar de mês
+         */
+        
+        // Selecionar todos os elementos de mês
+        const monthItems = document.querySelectorAll(".month-item");
+
+        // Para cada mês, adicionar listener de clique
+        monthItems.forEach(item => {
+            item.addEventListener("click", () => {
+                // PASSO 1: Remover 'active' do mês anterior
+                document.querySelector(".month-item.active")?.classList.remove("active");
+                
+                // PASSO 2: Adicionar 'active' ao mês clicado
+                item.classList.add("active");
+
+                // PASSO 3: Recuperar dados do mês
+                const mes = item.textContent;
+                const dados = dashboardData[mes];
+
+                // PASSO 4: Atualizar valores na interface
+                // Atualizar métrica de eficiência
+                document.getElementById("effValue").textContent = dados.eficiencia;
+                
+                // Atualizar métrica de alertas
+                document.getElementById("alertValue").textContent = dados.alertas;
+                
+                // Atualizar métrica de consumo (card grande)
+                document.getElementById("consumptionValue").textContent = dados.consumo;
+
+                // Atualizar card de consumo individual
+                document.getElementById("consumptionCard").textContent = dados.consumo;
+                document.getElementById("consumptionMonth").textContent = mes;
+            });
+        });
+    </script>
+
+</body>
+</html>
